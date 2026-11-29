@@ -1,14 +1,18 @@
+from functools import lru_cache
+from pathlib import Path
+
 import pandas as pd
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import joblib
 
 # Initialize the Flask application
+ROOT = Path(__file__).resolve().parent
 app = Flask(__name__)
 CORS(app)
 # --- LOAD THE TRAINED ML MODEL ---
 try:
-    ml_model = joblib.load('model.joblib')
+    ml_model = joblib.load(ROOT / 'model.joblib')
     print("Successfully loaded ML model.")
 except FileNotFoundError:
     print("Warning: model.joblib not found. ML scoring will be disabled.")
@@ -16,7 +20,7 @@ except FileNotFoundError:
 
 # --- LOAD DATA FROM CSV ---
 try:
-    df = pd.read_csv('internships.csv')
+    df = pd.read_csv(ROOT / 'internships.csv')
     # Convert the 'required_skills' string into a list of strings
     df['required_skills'] = df['required_skills'].str.split('|')
     # Convert the DataFrame to a list of dictionaries
@@ -84,8 +88,7 @@ def recommend():
             features = create_features(user_data, internship)
             # Predict the probability of a good match (score is the prob of class '1')
             score = ml_model.predict_proba([features])[0][1]
-            internship['score'] = score
-            scored_internships.append(internship)
+            scored_internships.append(dict(internship, score=score))
         
         # Sort the scored internships in descending order
         sorted_internships = sorted(scored_internships, key=lambda x: x['score'], reverse=True)
@@ -100,6 +103,27 @@ def recommend():
 @app.route('/')
 def index():
     return "SAKSHAM Backend is running!"
+
+@lru_cache(maxsize=1)
+def index_catalog():
+    from catalog import listings
+    from ranking import Ranker
+    return Ranker(listings(), ml_model)
+
+
+@app.post("/recommendations")
+def recommendations():
+    from profile_input import validate
+    from ranking import result
+    try:
+        profile = validate(request.get_json(silent=True))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    method = "bm25"
+    ranked = index_catalog().rank(profile, method)
+    return jsonify(ranker=method, eligible_count=len(ranked),
+                   internships=[result(profile, row, score) for row, score in ranked[:10]])
+
 
 if __name__ == '__main__':
     app.run(debug=True)

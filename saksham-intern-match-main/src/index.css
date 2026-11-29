@@ -188,3 +188,18 @@
     animation: pulse-gradient 2s ease-in-out infinite;
   }
 }
+
+.search-shell {max-width: 47rem; margin: auto; padding: 3rem 1rem; color: #183b33;}
+.search-shell header {margin-bottom: 1.5rem;}
+.search-shell h1 {font: bold clamp(2rem,6vw,3.5rem)/1.15 Georgia,serif; margin: .6rem 0;}
+.search-shell h2, .search-panel legend {font: bold 1.5rem/1.25 Georgia,serif;}
+.search-panel {background: white; border: 1px solid #ccd9d4; padding: clamp(1rem,4vw,2rem); border-radius: 12px; margin-bottom: 1rem;}
+.search-panel fieldset + fieldset {margin-top: 2rem;}
+.search-panel label {display: block; font-weight: 600; margin: 1rem 0;}
+.search-panel input:not([type=checkbox]), .search-panel textarea, .search-panel select {display:block; width:100%; border:1px solid #81958b; border-radius:5px; padding:.55rem; margin-top:.25rem;}
+.search-panel label.choice {font-weight:400; margin-top:-.5rem;}
+.search-panel button {background:#185340; color:white;}
+.search-shell a {color:#155945; text-decoration:underline;}
+.search-shell p {margin:.6rem 0;}
+.search-shell .brand {font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#815311;}
+.search-panel [role=alert] {color:#94291b;}

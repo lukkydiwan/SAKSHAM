@@ -1,221 +1,60 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { FormEvent, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Search, BookOpen, MapPin, Code } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 
-interface FormData {
-  education: string;
-  skills: string;
-  location: string;
-  language: string;
-}
-
-const Home: React.FC = () => {
+export default function Home() {
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState<FormData>({
-    education: '',
-    skills: '',
-    location: '',
-    language: 'en'
-  });
-
-  const handleInputChange = (field: keyof FormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.education || !formData.skills || !formData.location) {
-      toast({
-        title: "Please fill all fields",
-        description: "All fields are required to find the best internships for you.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsLoading(true);
-
+  const draft = useLocation().state?.draft ?? {};
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const list = (key: string) => String(fields[key]).split(',').map(s => s.trim()).filter(Boolean);
+    const profile = { ...fields, skills: list('skills'), roles: list('roles'),
+      require_roles: !!fields.require_roles, require_location: !!fields.require_location,
+      require_mode: !!fields.require_mode };
+    setBusy(true);
+    setError('');
     try {
-      const response = await fetch('http://127.0.0.1:5000/ans', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          education: formData.education,
-          skills: formData.skills,
-          location: formData.location,
-          language: formData.language
-        }),
+      const response = await fetch('/api/recommendations', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile)
       });
-
       if (!response.ok) {
-        throw new Error('Failed to get recommendations');
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || 'Search is unavailable. Please try again.');
       }
-
-      const data = await response.json();
-      
-      // Navigate to results with the data
-      navigate('/results', { state: { internships: data.internships, formData } });
-      
-    } catch (error) {
-      console.error('Error:', error);
-      toast({
-        title: "Connection Error",
-        description: "Unable to connect to the server. Please make sure the backend is running.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl">
-        {/* Header */}
-        <div className="text-center mb-8 animate-fade-in">
-          <h1 className="text-5xl font-bold text-gradient mb-4">
-            SAKSHAM
-          </h1>
-          <p className="text-xl text-muted-foreground">
-            Your Skills, Your Perfect Internship.
-          </p>
-        </div>
-
-        {/* Main Form Card */}
-        <Card className="card-elegant animate-slide-up">
-          <CardHeader className="text-center pb-6">
-            <CardTitle className="text-2xl font-semibold flex items-center justify-center gap-2">
-              <Search className="h-6 w-6 text-primary" />
-              Find Your Internship
-            </CardTitle>
-          </CardHeader>
-          
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Language Selector */}
-              <div className="space-y-2">
-                <Label htmlFor="language" className="text-sm font-medium flex items-center gap-2">
-                  🌐 Preferred Language
-                </Label>
-                <Select 
-                  value={formData.language} 
-                  onValueChange={(value) => handleInputChange('language', value)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select language" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="hi">हिंदी (Hindi)</SelectItem>
-                    <SelectItem value="bn">বাংলা (Bengali)</SelectItem>
-                    <SelectItem value="te">తెలుగు (Telugu)</SelectItem>
-                    <SelectItem value="ta">தமிழ் (Tamil)</SelectItem>
-                    <SelectItem value="gu">ગુજરાતી (Gujarati)</SelectItem>
-                    <SelectItem value="mr">मराठी (Marathi)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Education Field */}
-              <div className="space-y-2">
-                <Label htmlFor="education" className="text-sm font-medium flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-primary" />
-                  Highest Education
-                </Label>
-                <Select 
-                  value={formData.education} 
-                  onValueChange={(value) => handleInputChange('education', value)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select your education level" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="10th">10th Standard</SelectItem>
-                    <SelectItem value="12th">12th Standard</SelectItem>
-                    <SelectItem value="diploma">Diploma</SelectItem>
-                    <SelectItem value="bachelors">Bachelor's Degree</SelectItem>
-                    <SelectItem value="masters">Master's Degree</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Skills Field */}
-              <div className="space-y-2">
-                <Label htmlFor="skills" className="text-sm font-medium flex items-center gap-2">
-                  <Code className="h-4 w-4 text-primary" />
-                  Skills
-                </Label>
-                <Input
-                  id="skills"
-                  type="text"
-                  placeholder="e.g., python, sql, data analysis, excel"
-                  value={formData.skills}
-                  onChange={(e) => handleInputChange('skills', e.target.value)}
-                  className="w-full"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Enter your skills separated by commas
-                </p>
-              </div>
-
-              {/* Location Field */}
-              <div className="space-y-2">
-                <Label htmlFor="location" className="text-sm font-medium flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  Preferred Location
-                </Label>
-                <Input
-                  id="location"
-                  type="text"
-                  placeholder="e.g., Mumbai, Delhi, Bangalore"
-                  value={formData.location}
-                  onChange={(e) => handleInputChange('location', e.target.value)}
-                  className="w-full"
-                />
-              </div>
-
-              {/* Submit Button */}
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full btn-hero h-12 text-lg"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Finding Your Perfect Match...
-                  </>
-                ) : (
-                  <>
-                    <Search className="mr-2 h-5 w-5" />
-                    Find Internships
-                  </>
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        {/* Footer */}
-        <div className="text-center mt-8 animate-fade-in">
-          <p className="text-sm text-muted-foreground">
-            Powered by AI • Part of PM Internship Scheme
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default Home;
+      navigate('/results', { state: { ...await response.json(), draft: fields } });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Search failed. Please try again.');
+    } finally { setBusy(false); }
+  }
+  const required = (key: string, label: string) => <label className="choice">
+    <input type="checkbox" name={'require_' + key} defaultChecked={!!draft['require_' + key]} /> Require {label}
+  </label>;
+  return <main className="search-shell">
+    <header><p className="brand">SAKSHAM</p><h1>Find an internship</h1>
+      <p>Explore a demo catalog using your experience and preferences.</p></header>
+    <form onSubmit={search} className="search-panel">
+      <fieldset><legend>Your background</legend>
+        <label>Education<select name="education" defaultValue={draft.education || ''} required>
+          <option value="">Select level</option>{['10th','12th','diploma','bachelor','master'].map(x => <option key={x}>{x}</option>)}
+        </select></label>
+        <label>Skills (comma-separated)<input name="skills" defaultValue={draft.skills} placeholder="Python, SQL" required /></label>
+        <label>Projects<textarea name="projects" maxLength={3000} defaultValue={draft.projects} placeholder="What have you built?" /></label>
+        <label>Profile summary<textarea name="summary" maxLength={3000} defaultValue={draft.summary} /></label>
+      </fieldset>
+      <fieldset><legend>Your preferences</legend>
+        <label>Target roles (comma-separated)<input name="roles" required defaultValue={draft.roles} placeholder="Backend, software engineering" /></label>
+        {required('roles','one of these roles')}
+        <label>Location<input name="location" defaultValue={draft.location} placeholder="Shillong" /></label>
+        {required('location','this location')}
+        <label>Work mode<select name="mode" defaultValue={draft.mode || ''}><option value="">Any mode</option>
+          {['remote','hybrid','on-site'].map(x => <option key={x}>{x}</option>)}</select></label>
+        {required('mode','this work mode')}
+      </fieldset>
+      {error && <p role="alert">{error}</p>}
+      <Button disabled={busy}>{busy ? 'Finding internships…' : 'Find internships'}</Button>
+    </form>
+  </main>;
+}

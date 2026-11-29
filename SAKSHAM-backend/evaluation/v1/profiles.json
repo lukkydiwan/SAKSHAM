@@ -1,0 +1,160 @@
+[
+  {
+    "id": "backend-dev",
+    "split": "dev",
+    "profile": {
+      "education": "bachelor",
+      "roles": [
+        "backend"
+      ],
+      "skills": [
+        "python",
+        "sql"
+      ],
+      "projects": "Built a Flask REST API",
+      "summary": "I build database services.",
+      "location": "Shillong",
+      "mode": "on-site"
+    }
+  },
+  {
+    "id": "design-dev",
+    "split": "dev",
+    "profile": {
+      "education": "bachelor",
+      "roles": [
+        "product design",
+        "graphic design"
+      ],
+      "skills": [
+        "figma",
+        "wireframing"
+      ],
+      "projects": "Prototyped a mobile checkout",
+      "summary": "Interested in visual interfaces.",
+      "location": "Bengaluru",
+      "mode": "remote",
+      "require_mode": true
+    }
+  },
+  {
+    "id": "ai-research",
+    "split": "test",
+    "profile": {
+      "education": "master",
+      "roles": [
+        "ai engineering",
+        "data science"
+      ],
+      "skills": [
+        "python",
+        "pytorch",
+        "tensorflow"
+      ],
+      "projects": "Trained a neural network",
+      "summary": "I want research experience.",
+      "location": "Shillong",
+      "mode": "remote"
+    }
+  },
+  {
+    "id": "web-builder",
+    "split": "test",
+    "profile": {
+      "education": "bachelor",
+      "roles": [
+        "software engineering"
+      ],
+      "skills": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ],
+      "projects": "Built browser components in React",
+      "summary": "Interested in frontend engineering.",
+      "location": "Shillong",
+      "mode": "hybrid"
+    }
+  },
+  {
+    "id": "analyst",
+    "split": "test",
+    "profile": {
+      "education": "bachelor",
+      "roles": [
+        "business analytics",
+        "data science"
+      ],
+      "skills": [
+        "sql",
+        "excel",
+        "power bi",
+        "python",
+        "pandas"
+      ],
+      "projects": "Built a dashboard and analyzed datasets",
+      "summary": "Interested in reporting and prediction.",
+      "location": "Mumbai",
+      "mode": ""
+    }
+  },
+  {
+    "id": "remote-editor",
+    "split": "test",
+    "profile": {
+      "education": "diploma",
+      "roles": [
+        "writing"
+      ],
+      "skills": [
+        "english",
+        "grammar",
+        "blogging"
+      ],
+      "projects": "Published a travel blog",
+      "summary": "I edit articles.",
+      "location": "",
+      "mode": "remote",
+      "require_mode": true
+    }
+  },
+  {
+    "id": "career-switch",
+    "split": "test",
+    "profile": {
+      "education": "bachelor",
+      "roles": [
+        "backend"
+      ],
+      "skills": [
+        "excel",
+        "communication"
+      ],
+      "projects": "Made an inventory tracker",
+      "summary": "Learning database design.",
+      "location": "Mumbai",
+      "mode": ""
+    }
+  },
+  {
+    "id": "city-search",
+    "split": "test",
+    "profile": {
+      "education": "bachelor",
+      "roles": [
+        "backend"
+      ],
+      "skills": [
+        "python",
+        "flask"
+      ],
+      "projects": "Built a REST service",
+      "summary": "Looking for local teams.",
+      "location": "Kochi",
+      "mode": "on-site",
+      "require_location": true,
+      "require_mode": true
+    }
+  }
+]

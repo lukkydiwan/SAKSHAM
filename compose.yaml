@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: saksham
+      POSTGRES_USER: saksham
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo}
+    volumes:
+      - catalog:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saksham -d saksham"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./SAKSHAM-backend
+    environment:
+      DATABASE_URL: postgresql://saksham:${POSTGRES_PASSWORD:-local-demo}@db:5432/saksham
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "python catalog.py && exec gunicorn --bind 0.0.0.0:5000 app:app"]
+  web:
+    build: ./saksham-intern-match-main
+    ports:
+      - "127.0.0.1:8189:80"
+    depends_on:
+      - api
+volumes:
+  catalog: {}

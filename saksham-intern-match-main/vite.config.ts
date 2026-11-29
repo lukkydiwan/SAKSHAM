@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    proxy: { "/api": { target: process.env.SAKSHAM_API_URL || "http://127.0.0.1:5000", rewrite: path => path.replace(/^\/api/, "") } },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
